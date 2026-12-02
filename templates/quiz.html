@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra-Hub - Family Verification Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-pink-950 via-gray-900 to-purple-950 min-h-screen flex items-center justify-center text-white font-sans p-4">
+    <div class="bg-gray-800/90 backdrop-blur-md p-8 rounded-2xl shadow-2xl w-full max-w-lg border border-pink-500/30">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">Family Verification</h1>
+            <span class="text-xs px-3 py-1 bg-pink-500/20 text-pink-300 rounded-full border border-pink-500/30">Step {{ step }} of 3</span>
+        </div>
+
+        {% if error %}
+        <div class="bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded-lg mb-6 text-sm">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" class="space-y-6">
+            {% if step == 1 %}
+            <div>
+                <label class="block text-base font-medium text-pink-200 mb-3">1. What is the model or memory regarding the TV cracked by Mom?</label>
+                <input type="text" name="answer" required class="w-full px-4 py-3 bg-gray-900/50 border border-pink-500/30 rounded-lg focus:outline-none focus:border-pink-500 text-white" placeholder="Type your answer...">
+            </div>
+            {% elif step == 2 %}
+            <div>
+                <label class="block text-base font-medium text-pink-200 mb-3">2. Who is Wilberforce? [Nickname]</label>
+                <input type="text" name="answer" required class="w-full px-4 py-3 bg-gray-900/50 border border-pink-500/30 rounded-lg focus:outline-none focus:border-pink-500 text-white" placeholder="Your answer...">
+            </div>
+            {% elif step == 3 %}
+            <div>
+                <label class="block text-base font-medium text-pink-200 mb-3">3. Who owned the bicycle (Sam, Mash, or Both)?</label>
+                <div class="grid grid-cols-3 gap-4 mt-4">
+                    <button type="submit" name="answer" value="sam" class="py-3 bg-gray-900 border border-pink-500/30 rounded-lg hover:bg-pink-600/20 font-semibold transition">Sam</button>
+                    <button type="submit" name="answer" value="mash" class="py-3 bg-gray-900 border border-pink-500/30 rounded-lg hover:bg-pink-600/20 font-semibold transition">Mash</button>
+                    <button type="submit" name="answer" value="both" class="py-3 bg-gray-900 border border-pink-500/30 rounded-lg hover:bg-pink-600/20 font-semibold transition">Both</button>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if step != 3 %}
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-pink-500 to-purple-600 rounded-lg font-semibold shadow-lg hover:opacity-90 transition duration-200">
+                Next Step
+            </button>
+            {% endif %}
+        </form>
+    </div>
+</body>
+</html>

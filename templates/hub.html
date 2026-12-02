@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra-Hub - Command Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-950 min-h-screen text-white font-sans flex flex-col">
+    <header class="bg-gray-900 border-b border-pink-500/25 px-6 py-4 flex justify-between items-center shadow-lg">
+        <h1 class="text-xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">Astra-Hub Command Center</h1>
+        <div class="flex items-center space-x-4">
+            <span class="text-sm text-pink-200">Welcome, {{ username }}!</span>
+            <a href="/" class="px-3 py-1 bg-pink-500/20 border border-pink-500/30 text-pink-300 rounded-lg text-xs hover:bg-pink-500/30 transition">Hub</a>
+            <a href="/logout" class="px-3 py-1 bg-red-500/20 border border-red-500/30 text-red-300 rounded-lg text-xs hover:bg-red-500/30 transition">Logout</a>
+        </div>
+    </header>
+    <main class="flex-1 flex items-center justify-center p-6">
+        <div class="text-center space-y-6 max-w-xl">
+            <div class="inline-block p-4 bg-pink-500/10 rounded-full border border-pink-500/30 text-pink-400 text-3xl font-bold mb-2">[+]</div>
+            <h2 class="text-2xl font-bold">Family Access Verified Successfully</h2>
+            <p class="text-gray-400">Welcome to your secure family hub. Choose a module below to start exploring.</p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                <a href="/chat" class="p-5 bg-gray-900 border border-pink-500/30 rounded-xl hover:border-pink-500 transition group text-left flex items-center space-x-4 shadow">
+                    <div class="p-3 bg-pink-500/20 text-pink-400 rounded-lg group-hover:bg-pink-500/30 transition text-xl">[C]</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-white">Family Chat</h3>
+                        <p class="text-xs text-gray-400">Real-time chat & media sharing</p>
+                    </div>
+                </a>
+                
+                <a href="/memories" class="p-5 bg-gray-900 border border-pink-500/30 rounded-xl hover:border-pink-500 transition group text-left flex items-center space-x-4 shadow">
+                    <div class="p-3 bg-purple-500/20 text-purple-400 rounded-lg group-hover:bg-purple-500/30 transition text-xl">[M]</div>
+                    <div>
+                        <h3 class="font-bold text-lg text-white">Memories</h3>
+                        <p class="text-xs text-gray-400">Family photo & video gallery</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

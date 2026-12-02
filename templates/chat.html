@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra-Hub - Family Chat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black min-h-screen text-white font-sans flex flex-col">
+    <!-- IG Direct Style Header -->
+    <header class="bg-black border-b border-white/10 px-4 py-3 flex justify-between items-center sticky top-0 z-40 backdrop-blur bg-black/80">
+        <div class="flex items-center space-x-3">
+            <a href="/hub" class="p-1 hover:bg-white/10 rounded-full transition text-white" title="Back to Hub">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </a>
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center text-xs font-bold text-white shadow">
+                    FH
+                </div>
+                <div>
+                    <h1 class="text-sm font-semibold text-white leading-tight">Family Hub Direct</h1>
+                    <span class="text-[11px] text-green-400 font-medium">Active now</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <span class="text-xs text-pink-300 font-medium hidden sm:inline">{{ username }}</span>
+            <a href="/logout" class="px-2.5 py-1 bg-red-500/20 border border-red-500/30 text-red-300 rounded-lg text-xs hover:bg-red-500/30 transition">Logout</a>
+        </div>
+    </header>
+
+    <!-- Chat Box Container (IG DMs Style) -->
+    <main class="flex-1 max-w-2xl w-full mx-auto p-4 flex flex-col h-[calc(100vh-65px)]">
+        <!-- Messages Box -->
+        <div id="chat-box" class="flex-1 overflow-y-auto space-y-3 pr-2 scrollbar-thin">
+            <!-- Messages populated via JS -->
+        </div>
+
+        <!-- Preview Area -->
+        <div id="preview-container" class="hidden mt-2 p-2 bg-zinc-900 border border-white/10 rounded-xl flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <img id="img-preview" class="h-14 w-14 object-cover rounded-lg hidden" />
+                <video id="video-preview" class="h-14 w-14 object-cover rounded-lg hidden" controls></video>
+                <span id="file-name" class="text-xs text-pink-300"></span>
+            </div>
+            <button onclick="clearMedia()" class="text-red-400 text-xs px-2 py-1 bg-red-500/20 rounded hover:bg-red-500/30">Remove</button>
+        </div>
+
+        <!-- IG Direct Style Input Form -->
+        <form id="chat-form" class="mt-3 flex items-center space-x-2 bg-zinc-900 border border-white/15 rounded-full px-4 py-2 shadow-2xl">
+            <label class="cursor-pointer text-pink-400 hover:text-pink-300 transition p-1" title="Attach photo or video">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <input type="file" id="media-input" accept="image/*,video/*" class="hidden" onchange="previewFile()">
+            </label>
+
+            <input type="text" id="message-input" placeholder="Message..." class="flex-1 bg-transparent text-white px-2 py-1.5 focus:outline-none text-sm placeholder-zinc-500">
+
+            <button type="submit" id="send-btn" class="text-pink-400 hover:text-pink-300 font-semibold text-sm px-3 py-1 transition disabled:opacity-40">Send</button>
+        </form>
+    </main>
+
+    <script>
+        const username = "{{ username }}";
+
+        function previewFile() {
+            const fileInput = document.getElementById('media-input');
+            const previewContainer = document.getElementById('preview-container');
+            const imgPreview = document.getElementById('img-preview');
+            const videoPreview = document.getElementById('video-preview');
+            const fileNameSpan = document.getElementById('file-name');
+
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                fileNameSpan.textContent = file.name;
+                previewContainer.classList.remove('hidden');
+
+                const reader = new FileReader();
+                if (file.type.startsWith('video/')) {
+                    videoPreview.src = URL.createObjectURL(file);
+                    videoPreview.classList.remove('hidden');
+                    imgPreview.classList.add('hidden');
+                } else {
+                    reader.onload = function(e) {
+                        imgPreview.src = e.target.result;
+                        imgPreview.classList.remove('hidden');
+                        videoPreview.classList.add('hidden');
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        function clearMedia() {
+            document.getElementById('media-input').value = '';
+            document.getElementById('preview-container').classList.add('hidden');
+            document.getElementById('img-preview').src = '';
+            document.getElementById('video-preview').src = '';
+        }
+
+        async function fetchMessages() {
+            try {
+                const res = await fetch('/api/messages');
+                const messages = await res.json();
+                const chatBox = document.getElementById('chat-box');
+                chatBox.innerHTML = '';
+
+                messages.forEach(m => {
+                    const isMe = m.sender === username;
+                    const div = document.createElement('div');
+                    div.className = `flex ${isMe ? 'justify-end' : 'justify-start'} items-end space-x-2 my-1`;
+
+                    let mediaHtml = '';
+                    if (m.media_url) {
+                        if (m.media_type === 'video') {
+                            mediaHtml = `<video src="${m.media_url}" controls class="rounded-xl max-h-52 w-full object-cover mt-1.5 shadow"></video>`;
+                        } else {
+                            mediaHtml = `<img src="${m.media_url}" class="rounded-xl max-h-52 w-full object-cover mt-1.5 shadow">`;
+                        }
+                    }
+
+                    const initial = m.sender ? m.sender.charAt(0).toUpperCase() : 'U';
+                    const avatarHtml = !isMe ? `
+                        <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-pink-500 to-purple-600 flex items-center justify-center text-[10px] font-bold text-white flex-shrink-0 mb-1 shadow">
+                            ${initial}
+                        </div>
+                    ` : '';
+
+                    let actionButtons = '';
+                    if (isMe) {
+                        actionButtons = `
+                            <div class="absolute -top-3 right-2 hidden group-hover:flex items-center space-x-1 bg-zinc-900 border border-white/20 rounded-full px-2 py-0.5 shadow-lg">
+                                <button onclick="editMessage(${m.id}, \`${escapeHtml(m.message || '')}\`)" class="text-xs text-pink-300 hover:text-white px-1">Edit</button>
+                                <span class="text-zinc-600">|</span>
+                                <button onclick="deleteMessage(${m.id})" class="text-xs text-red-400 hover:text-red-300 px-1">Delete</button>
+                            </div>
+                        `;
+                    }
+
+                    div.innerHTML = `
+                        ${avatarHtml}
+                        <div class="relative group max-w-[75%] sm:max-w-md px-4 py-2.5 rounded-2xl ${isMe ? 'bg-pink-600 text-white rounded-br-sm shadow-md' : 'bg-zinc-800 text-white rounded-bl-sm shadow-md'}">
+                            ${actionButtons}
+                            ${!isMe ? `<div class="text-[11px] font-bold text-pink-300 mb-0.5">${m.sender}</div>` : ''}
+                            ${m.message ? `<div class="text-sm text-white whitespace-pre-wrap leading-relaxed">${m.message}</div>` : ''}
+                            ${mediaHtml}
+                            <div class="text-[9px] text-right ${isMe ? 'text-pink-100/80' : 'text-zinc-300'} mt-1">${m.timestamp || ''}</div>
+                        </div>
+                    `;
+                    chatBox.appendChild(div);
+                });
+                chatBox.scrollTop = chatBox.scrollHeight;
+            } catch (err) {
+                console.error('Error fetching messages:', err);
+            }
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        async function deleteMessage(id) {
+            if (!confirm("Delete this message?")) return;
+            const res = await fetch(`/api/messages/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                fetchMessages();
+            } else {
+                alert("Failed to delete message");
+            }
+        }
+
+        async function editMessage(id, currentText) {
+            const newText = prompt("Edit your message:", currentText);
+            if (newText === null) return;
+            if (!newText.trim()) {
+                alert("Message cannot be empty.");
+                return;
+            }
+            const res = await fetch(`/api/messages/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: newText })
+            });
+            if (res.ok) {
+                fetchMessages();
+            } else {
+                alert("Failed to edit message");
+            }
+        }
+
+        document.getElementById('chat-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const messageInput = document.getElementById('message-input');
+            const mediaInput = document.getElementById('media-input');
+
+            if (!messageInput.value.trim() && !mediaInput.files[0]) return;
+
+            const formData = new FormData();
+            formData.append('sender', username);
+            formData.append('message', messageInput.value);
+            if (mediaInput.files[0]) {
+                formData.append('media', mediaInput.files[0]);
+            }
+
+            const res = await fetch('/api/messages', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (res.ok) {
+                messageInput.value = '';
+                clearMedia();
+                fetchMessages();
+            }
+        });
+
+        fetchMessages();
+        setInterval(fetchMessages, 3000);
+    </script>
+</body>
+</html>

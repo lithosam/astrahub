@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra-Hub - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-pink-900 via-purple-900 to-gray-900 min-h-screen flex items-center justify-center text-white font-sans">
+    <div class="bg-gray-800/80 backdrop-blur-md p-8 rounded-2xl shadow-2xl w-full max-w-md border border-pink-500/30">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">Astra-Hub</h1>
+            <p class="text-pink-200 text-sm mt-1">Secure Family Command Center</p>
+        </div>
+        
+        {% if error %}
+        <div class="bg-red-500/20 border border-red-500 text-red-200 px-4 py-3 rounded-lg mb-6 text-sm">
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        <form method="POST" class="space-y-6">
+            <div>
+                <label class="block text-sm font-medium text-pink-200 mb-2">Your Name</label>
+                <input type="text" name="username" required class="w-full px-4 py-3 bg-gray-900/50 border border-pink-500/30 rounded-lg focus:outline-none focus:border-pink-500 text-white placeholder-gray-500" placeholder="Enter your name...">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-pink-200 mb-2">Family Security Password</label>
+                <input type="password" name="password" required class="w-full px-4 py-3 bg-gray-900/50 border border-pink-500/30 rounded-lg focus:outline-none focus:border-pink-500 text-white placeholder-gray-500" placeholder="Enter password...">
+                <div class="mt-2 text-xs text-pink-300 font-semibold tracking-wide">
+                    Hint: Family pet cat name
+                </div>
+            </div>
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-pink-500 to-purple-600 rounded-lg font-semibold shadow-lg hover:opacity-90 transition duration-200">
+                Authenticate Access
+            </button>
+        </form>
+    </div>
+</body>
+</html>

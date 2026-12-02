@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astra-Hub - AI Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <meta http-equiv="refresh" content="4.5;url={{ next_url }}">
+</head>
+<body class="bg-gradient-to-br from-pink-950 via-gray-900 to-purple-950 min-h-screen flex flex-col items-center justify-center text-white font-mono p-4">
+    <div class="bg-gray-800/90 backdrop-blur-md p-8 rounded-2xl shadow-2xl w-full max-w-lg border border-pink-500/30 text-center space-y-6">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-pink-500"></div>
+        <h2 class="text-xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent">Alessa Neural Analysis</h2>
+        
+        <!-- Accumulating terminal stream -->
+        <div class="bg-gray-900/90 border border-pink-500/40 rounded-xl p-4 text-left space-y-3 font-mono shadow-inner">
+            <div class="text-xs text-pink-400 font-semibold uppercase tracking-wider flex items-center justify-between border-b border-pink-500/20 pb-2">
+                <span>[Neural Analysis Terminal]</span>
+                <span class="animate-pulse text-pink-500 font-bold">STREAMING</span>
+            </div>
+            <div id="terminal-stream" class="text-pink-200 text-xs space-y-2 max-h-48 overflow-y-auto">
+                <div class="text-gray-500 italic">> Initializing model vector search...</div>
+            </div>
+        </div>
+
+        <div class="w-full bg-gray-900 rounded-full h-2 overflow-hidden border border-pink-500/20">
+            <div class="bg-gradient-to-r from-pink-500 to-purple-500 h-2 rounded-full animate-pulse w-full"></div>
+        </div>
+    </div>
+
+    <script>
+        const fullAnswer = "{{ user_answer | safe }}";
+        const terminal = document.getElementById('terminal-stream');
+
+        function appendLine(text, isHighlight=false) {
+            const div = document.createElement('div');
+            if (isHighlight) {
+                div.className = "text-white font-bold bg-pink-500/20 px-2 py-1 rounded border-l-2 border-pink-500 font-mono";
+            } else {
+                div.className = "text-pink-300 font-mono";
+            }
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+            return div;
+        }
+
+        // Fast typewriter effect for a line of text
+        function typeWriter(text, isHighlight=false, callback) {
+            const div = appendLine("", isHighlight);
+            let charIdx = 0;
+            // 25ms per character for a fast typewriter effect
+            const timer = setInterval(() => {
+                if (charIdx < text.length) {
+                    div.innerText += text.charAt(charIdx);
+                    charIdx++;
+                    terminal.scrollTop = terminal.scrollHeight;
+                } else {
+                    clearInterval(timer);
+                    if (callback) callback();
+                }
+            }, 25);
+        }
+
+        // Sequence of analysis steps appearing with fast typewriter effect
+        setTimeout(() => { typeWriter("> Parsing telemetry packet..."); }, 200);
+        setTimeout(() => { typeWriter("> Extracting response payload: \"" + fullAnswer + "\""); }, 900);
+        
+        if (fullAnswer && fullAnswer.trim().length > 0) {
+            setTimeout(() => {
+                typeWriter("  -> Decoding token payload: " + fullAnswer, true);
+            }, 1600);
+        }
+
+        setTimeout(() => { typeWriter("> Cross-referencing family vault cryptotoken... OK"); }, 2600);
+        setTimeout(() => { typeWriter("> Verification checkpoint validated."); }, 3400);
+    </script>
+</body>
+</html>
