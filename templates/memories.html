@@ -492,7 +492,8 @@
 
             const formData = new FormData();
             formData.append('uploader', username);
-            formData.append('caption', captionInput.value);
+            formData.append('title', captionInput.value || 'Untitled');
+            formData.append('description', captionInput.value);
             formData.append('media', mediaFile.files[0]);
 
             const res = await fetch('/api/memories', {
